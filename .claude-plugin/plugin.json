@@ -1,0 +1,6 @@
+{
+  "name": "terminal-look",
+  "version": "0.2.0",
+  "description": "Deixa o chat do Claude Code no VS Code com a aparência do Claude Code no terminal.",
+  "author": { "name": "Daniel Lamim" }
+}

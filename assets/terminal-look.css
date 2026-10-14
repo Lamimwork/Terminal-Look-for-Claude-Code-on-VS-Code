@@ -1,0 +1,177 @@
+/* Terminal Look: o chat do Claude Code no VS Code com cara de Claude Code no terminal.
+   Classes com hash (_07S1Yg etc.) vêm da extensão 2.1.299; o mod as remapeia sozinho
+   quando uma atualização troca o hash de um módulo. Ajustes rápidos: variáveis --tl-*. */
+
+html {
+  --tl-font: var(--vscode-editor-font-family, "Cascadia Mono", Consolas, monospace);
+  --tl-size: var(--vscode-editor-font-size, 13px);
+  --tl-bg: var(--vscode-terminal-background, var(--vscode-panel-background, var(--vscode-editor-background)));
+  --tl-fg: var(--vscode-terminal-foreground, var(--vscode-foreground));
+  --tl-dim: var(--vscode-terminal-ansiBrightBlack, var(--vscode-descriptionForeground));
+  --tl-green: var(--vscode-terminal-ansiGreen, #4eba65);
+  --tl-red: var(--vscode-terminal-ansiRed, #ff6b80);
+  --tl-yellow: var(--vscode-terminal-ansiYellow, #ffc107);
+  --tl-blue: var(--vscode-terminal-ansiBrightBlue, #b1b9f9);
+  --tl-orange: #d77757;
+  --tl-line: color-mix(in srgb, var(--tl-dim) 70%, transparent);
+  --tl-bullet: "●";
+  --tl-prompt: ">";
+  --tl-result: "⎿";
+
+  --app-primary-background: var(--tl-bg);
+  --app-header-background: var(--tl-bg);
+  --app-primary-foreground: var(--tl-fg);
+  --app-secondary-foreground: var(--tl-dim);
+  --app-monospace-font-family: var(--tl-font);
+  --app-monospace-font-size: var(--tl-size);
+  --app-input-background: transparent;
+  --app-input-secondary-background: var(--tl-bg);
+  --app-input-border: var(--tl-line);
+  --app-tool-background: transparent;
+  --app-code-background: transparent;
+  --app-inline-code-background: transparent;
+  --app-inline-code-foreground: var(--tl-blue);
+  --app-claude-orange: var(--tl-orange);
+  --app-spinner-foreground: var(--tl-orange);
+  --app-success-foreground: var(--tl-green);
+  --corner-radius-small: 0px;
+  --corner-radius-medium: 0px;
+  --corner-radius-large: 0px;
+}
+
+/* Tudo em monoespaçada, no fundo do terminal */
+body, button, input, textarea, select {
+  font-family: var(--tl-font) !important;
+  font-size: var(--tl-size);
+  font-variant-ligatures: none;
+}
+body { background: var(--tl-bg); color: var(--tl-fg); }
+.chatContainer_07S1Yg { line-height: 1.45; }
+.messagesContainer_07S1Yg { padding-left: 12px; padding-right: 12px; }
+.messageGradient_07S1Yg { display: none !important; }
+
+/* Linha do tempo: sem trilho vertical, cada passo começa com ● (verde, vermelho, amarelo) */
+.timelineMessage_07S1Yg { padding-left: 2ch !important; }
+.timelineMessage_07S1Yg::after { display: none !important; }
+.timelineMessage_07S1Yg::before {
+  content: var(--tl-bullet) !important;
+  background: none !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  left: 0 !important;
+  top: var(--message-padding-top, 8px) !important;
+  color: var(--tl-fg);
+  font-size: 1em;
+  line-height: inherit;
+}
+.timelineMessage_07S1Yg.dotSuccess_07S1Yg::before { color: var(--tl-green); }
+.timelineMessage_07S1Yg.dotFailure_07S1Yg::before { color: var(--tl-red); }
+.timelineMessage_07S1Yg.dotWarning_07S1Yg::before { color: var(--tl-yellow); }
+.timelineMessage_07S1Yg.dotProgress_07S1Yg::before { color: var(--tl-dim); }
+
+/* Mensagem do usuário: faixa cinza com "> ", sem balão */
+.userMessageContainer_07S1Yg { display: block !important; width: 100%; }
+.userMessage_07S1Yg {
+  display: block !important;
+  position: relative;
+  max-width: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--tl-fg) 7%, transparent) !important;
+  color: var(--tl-fg);
+  padding: 2px 1ch 2px 2ch !important;
+}
+.userMessage_07S1Yg::before {
+  content: var(--tl-prompt);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  color: var(--tl-dim);
+}
+.slashCommandMessage_07S1Yg, .slashCommandResultMessage_07S1Yg { font-size: 1em; }
+.interruptedMessage_07S1Yg, .metaMessage_07S1Yg { font-style: normal; color: var(--tl-dim); }
+
+/* Ferramentas: "Bash(comando)" e o resultado recuado com ⎿, sem caixas */
+.toolNameText_ZUQaOA { margin-right: 0 !important; }
+.toolNameText_ZUQaOA ~ .toolNameTextSecondary_ZUQaOA { font-size: 1em; padding-top: 0; }
+.toolNameText_ZUQaOA ~ .toolNameTextSecondary_ZUQaOA::before { content: "("; }
+.toolNameText_ZUQaOA ~ .toolNameTextSecondary_ZUQaOA::after { content: ")"; }
+.toolName_IHCQeQ { font-size: 1em; font-weight: 700; }
+.toolBody_ZUQaOA {
+  position: relative;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  margin: 0 0 4px !important;
+  padding-left: 3ch;
+}
+.toolBody_ZUQaOA::before {
+  content: var(--tl-result);
+  position: absolute;
+  left: 0.5ch;
+  top: 0;
+  color: var(--tl-dim);
+}
+.toolBodyRow_ZUQaOA { border-top: none !important; padding: 0 !important; }
+.toolBodyRowLabel_ZUQaOA { opacity: 1; color: var(--tl-dim); font-size: 1em; padding: 0 1ch 0 0; }
+.toolBodyRowContent_ZUQaOA { padding: 0; color: var(--tl-dim); }
+.toolBodyRowContent_ZUQaOA pre, .toolBodyRowContent_ZUQaOA code { font-size: 1em; }
+.toolBodyPlainText_ZUQaOA { opacity: 1; color: var(--tl-dim); margin: 0; }
+
+/* Pensamento em cinza, sem itálico */
+.thinkingSummary_aHyQPQ { font-style: normal; color: var(--tl-dim); }
+.thinkingContent_aHyQPQ { color: var(--tl-dim); font-style: italic; }
+
+/* Markdown do jeito que o terminal desenha: títulos do tamanho do texto, código sem caixa */
+.root_-a7MRw :is(h1, h2, h3, h4, h5, h6) { font-size: 1em !important; font-weight: 700; margin: 0.7em 0 0.2em; }
+.root_-a7MRw h1 { text-decoration: underline; }
+.root_-a7MRw code { font-size: 1em !important; padding: 0 !important; border-radius: 0 !important; }
+.codeBlockWrapper_-a7MRw pre {
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 2px 2ch !important;
+  border-left: 1px solid var(--tl-line);
+}
+.root_-a7MRw :is(table, th, td) { border-color: var(--tl-line) !important; }
+.root_-a7MRw th, .root_-a7MRw td { padding: 0 1ch !important; }
+.root_-a7MRw blockquote { border-left: 1px solid var(--tl-line); margin-left: 0; padding-left: 2ch; color: var(--tl-dim); }
+
+/* Spinner: ✻ laranja do tamanho do texto, como no terminal */
+.spinnerRow_07S1Yg { margin-left: 0; }
+.icon_hc5dvw { font-family: var(--tl-font) !important; font-size: 1em !important; width: 2ch !important; text-align: left !important; }
+.text_hc5dvw { font-weight: 400; color: var(--tl-orange); }
+
+/* Caixa de entrada: largura toda, linhas finas em cima e embaixo, prompt ">" */
+.inputContainer_07S1Yg { max-width: none !important; left: 12px !important; right: 12px !important; bottom: 8px !important; }
+.permissionsContainer_07S1Yg { max-width: none !important; }
+.inputContainer_cKsPxg {
+  background: var(--tl-bg) !important;
+  border: none !important;
+  border-top: 1px solid var(--tl-line) !important;
+  border-bottom: 1px solid var(--tl-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.inputContainer_cKsPxg:focus-within { --focus-ring-color: var(--tl-dim); }
+.inputContainer_cKsPxg:focus-within,
+.inputContainer_cKsPxg[data-permission-mode]:focus-within {
+  border-top-color: var(--focus-ring-color) !important;
+  border-bottom-color: var(--focus-ring-color) !important;
+  box-shadow: none !important;
+}
+.messageInputContainer_cKsPxg::before {
+  content: var(--tl-prompt);
+  position: absolute;
+  left: 0.5ch;
+  top: 10px;
+  line-height: 1.5;
+  color: var(--tl-fg);
+  z-index: 2;
+  pointer-events: none;
+}
+.messageInput_cKsPxg, .mentionMirror_cKsPxg { padding-left: 2.5ch !important; font-family: var(--tl-font) !important; }
+.messageInput_cKsPxg:empty::before { left: 2.5ch !important; }
+
+/* Cantos retos nos blocos que não usam as variáveis de raio */
+.marked_mLbNFw, [class*="menuPopup_"], button { border-radius: 0 !important; }

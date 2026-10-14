@@ -1,0 +1,6 @@
+{
+  "name": "mods-daniel-terminal",
+  "description": "Visual de terminal no chat do Claude Code no VS Code",
+  "owner": { "name": "Daniel Lamim" },
+  "plugins": [{ "name": "terminal-look", "source": "./" }]
+}
