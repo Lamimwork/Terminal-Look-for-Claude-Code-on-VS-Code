@@ -133,6 +133,11 @@ body { background: var(--tl-bg); color: var(--tl-fg); }
   padding: 2px 0 2px 2ch !important;
   border-left: 1px solid var(--tl-line);
 }
+.codeBlockWrapper_-a7MRw pre, .codeBlockWrapper_-a7MRw pre code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  overflow-x: hidden !important;
+}
 .root_-a7MRw :is(table, th, td) { border-color: var(--tl-line) !important; }
 .root_-a7MRw th, .root_-a7MRw td { padding: 0 1ch !important; }
 .root_-a7MRw blockquote { border-left: 1px solid var(--tl-line); margin-left: 0; padding-left: 2ch; color: var(--tl-dim); }
