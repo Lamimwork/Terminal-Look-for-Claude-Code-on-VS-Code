@@ -149,7 +149,7 @@ body { background: var(--tl-bg); color: var(--tl-fg); }
 
 /* Caixa de entrada: largura toda, linhas finas em cima e embaixo, prompt ">" */
 .inputContainer_07S1Yg { max-width: none !important; left: 12px !important; right: 12px !important; bottom: 8px !important; }
-.permissionsContainer_07S1Yg { max-width: none !important; }
+.permissionsContainer_07S1Yg, .inputWrapper_cKsPxg { max-width: none !important; }
 .inputContainer_cKsPxg {
   background: var(--tl-bg) !important;
   border: none !important;
