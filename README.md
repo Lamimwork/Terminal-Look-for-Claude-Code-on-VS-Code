@@ -32,7 +32,7 @@ A extensão do Claude Code não aceita CSS próprio, então o mod acrescenta `as
 
 - Cada sessão do Claude Code que começa reaplica o bloco se ele faltar, já que uma atualização da extensão troca a pasta e apaga o patch. Quando aplica, avisa para recarregar a janela.
 - Se uma atualização trocar o hash das classes (`_07S1Yg` etc.), o mod remapeia sozinho para o módulo novo; o que não achar aparece no `/terminal-look status`.
-- Feito sobre a extensão 2.1.299. Funciona em Windows, macOS e Linux.
+- Funciona nos dois visuais da extensão: o antigo (`webview/index.css`, feito sobre a 2.1.299) e o novo, ligado por `claudeCode.newLook` (`webview/newLook.css`, com `assets/terminal-look-new.css`, feito sobre a 2.1.346). Os dois ficam aplicados, então trocar de visual não pede nada. Funciona em Windows, macOS e Linux.
 
 ## Atualizar
 

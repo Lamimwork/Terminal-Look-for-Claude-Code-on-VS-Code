@@ -10,7 +10,14 @@ const MAX_SIZE = 32
 const RELOAD = 'Recarregue a janela para ver: Ctrl+Shift+P → "Developer: Reload Window".'
 
 type Mode = 'on' | 'off'
-type Target = { file: string; label: string }
+// O visual antigo carrega webview/index.css; o novo (claudeCode.newLook), webview/newLook.css.
+// Cada um recebe o seu CSS; os dois ficam aplicados, então trocar de visual não pede nada.
+const LOOKS = [
+  { file: 'index.css', asset: 'terminal-look.css', look: 'visual antigo' },
+  { file: 'newLook.css', asset: 'terminal-look-new.css', look: 'visual novo' },
+] as const
+
+type Target = { file: string; label: string; asset: string }
 type Outcome = Target & { result: 'aplicado' | 'em dia' | 'removido' | 'não estava' | 'ligado' | 'desligado'; missing: string[] }
 
 async function targets($: EngineInterface): Promise<Target[]> {
@@ -22,8 +29,11 @@ async function targets($: EngineInterface): Promise<Target[]> {
     if (!(await $.fs.exists(dir))) continue
     for (const entry of await $.fs.list(dir)) {
       if (entry.kind !== 'dir' || !entry.name.startsWith(EXTENSION)) continue
-      const file = `${dir}/${entry.name}/webview/index.css`
-      if (await $.fs.exists(file)) found.push({ file, label: `${editor} ${entry.name.slice(EXTENSION.length)}` })
+      for (const one of LOOKS) {
+        const file = `${dir}/${entry.name}/webview/${one.file}`
+        const label = `${editor} ${entry.name.slice(EXTENSION.length)} (${one.look})`
+        if (await $.fs.exists(file)) found.push({ file, label, asset: one.asset })
+      }
     }
   }
   return found
@@ -31,8 +41,18 @@ async function targets($: EngineInterface): Promise<Target[]> {
 
 async function run($: EngineInterface, mode: Mode): Promise<Outcome[]> {
   const size = await savedSize($)
-  const css = mode === 'on' ? await $.fs.read(`${$.plugin.root}/assets/terminal-look.css`) : ''
-  const mod = size === undefined ? css : `${css.trim()}\nhtml { --tl-size: ${size}px; }\n`
+  const assets = new Map<string, string>()
+  const modFor = async (asset: string): Promise<string> => {
+    let css = assets.get(asset)
+    if (css === undefined) {
+      css = await $.fs.read(`${$.plugin.root}/assets/${asset}`)
+      assets.set(asset, css)
+    }
+    if (size === undefined) return css
+    // O visual novo mede o chat por --vscode-chat-font-size; o antigo, por --tl-size.
+    const chat = asset === 'terminal-look-new.css' ? `\nhtml { --vscode-chat-font-size: ${size}px !important; }` : ''
+    return `${css.trim()}\nhtml { --tl-size: ${size}px; }${chat}\n`
+  }
   const outcomes: Outcome[] = []
   for (const target of await targets($)) {
     const current = await $.fs.read(target.file)
@@ -42,7 +62,7 @@ async function run($: EngineInterface, mode: Mode): Promise<Outcome[]> {
       outcomes.push({ ...target, result: base === current ? 'não estava' : 'removido', missing: [] })
       continue
     }
-    const { text, missing } = remap(mod, base)
+    const { text, missing } = remap(await modFor(target.asset), base)
     const patched = compose(base, text)
     if (patched !== current) await $.fs.write(target.file, patched)
     outcomes.push({ ...target, result: patched === current ? 'em dia' : 'aplicado', missing })

@@ -90,7 +90,7 @@ describe('terminal-look', () => {
     mundo(on)
     await $.session.start(INICIO)
     const status = await $.command.run(comando('status'))
-    expect(status.text).toContain('.vscode 9.9.9-win32-x64: ligado')
+    expect(status.text).toContain('.vscode 9.9.9-win32-x64 (visual antigo): ligado')
 
     const ligar = await $.command.run(comando('on'))
     expect(ligar.text).toContain('em dia')
@@ -117,6 +117,38 @@ describe('terminal-look', () => {
 
     expect(saida.text).toContain('Use /terminal-look fonte')
     expect(m.escritas()).toBe(1)
+  })
+
+  test('o visual novo (newLook.css) recebe o próprio CSS, com o hash remapeado', async ($, on) => {
+    const NOVO = `${EXTENSOES}/${PASTA}/webview/newLook.css`
+    const BASE = '.timelineMessage_NOVOH2{padding-left:20px}'
+    const arquivos = new Map<string, string>([[NOVO, BASE]])
+    mock.env(on, { USERPROFILE: HOME })
+    mock.store(on, {})
+    on('fs.exists', ($, e) => ({ value: norm(e.path) === EXTENSOES || arquivos.has(norm(e.path)) }))
+    on('fs.list', ($, e) => ({
+      value: norm(e.path) === EXTENSOES ? [{ name: PASTA, kind: 'dir' as const, size: 0, mtimeMs: 0, isLink: false }] : [],
+    }))
+    on('fs.read', ($, e) => ({
+      value: norm(e.path).endsWith('/assets/terminal-look-new.css')
+        ? 'body[data-look=new] .timelineMessage_C0wPdg::after{display:none}'
+        : (arquivos.get(norm(e.path)) ?? ''),
+    }))
+    on('fs.write', ($, e) => {
+      arquivos.set(norm(e.path), e.text)
+      return { value: undefined }
+    })
+    on('ui.toast', () => ({ value: undefined }))
+    on('session.start', ($, e) => ({ cwd: e.cwd }))
+    on('command.register', ($, e) => ({ value: { command: e.name } }))
+
+    await $.session.start(INICIO)
+    const css = arquivos.get(NOVO) ?? ''
+    expect(css.startsWith(BASE)).toBe(true)
+    expect(css).toContain('.timelineMessage_NOVOH2::after')
+
+    const status = await $.command.run(comando('status'))
+    expect(status.text).toContain('(visual novo): ligado')
   })
 
   test('modo off guardado: o início da sessão não mexe no arquivo', async ($, on) => {

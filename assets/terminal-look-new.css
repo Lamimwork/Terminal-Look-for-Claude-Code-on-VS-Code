@@ -1,0 +1,202 @@
+/* Terminal Look para o NOVO visual da extensão (claudeCode.newLook = true), que carrega
+   webview/newLook.css no lugar de index.css. Feito sobre a extensão 2.1.346.
+   O novo visual se apoia em variáveis (--app-*), então a maior parte do trabalho é
+   trocá-las; o resto são poucas regras de forma. Classes com hash (_C0wPdg etc.) são
+   remapeadas sozinhas quando uma atualização troca o hash de um módulo.
+   Ajustes rápidos: variáveis --tl-*. */
+
+html {
+  --tl-font: var(--vscode-editor-font-family, "Cascadia Mono", Consolas, monospace);
+  --tl-size: var(--vscode-chat-font-size, 13px);
+  --tl-bg: var(--vscode-terminal-background, var(--vscode-panel-background, var(--vscode-editor-background)));
+  --tl-fg: var(--vscode-terminal-foreground, var(--vscode-foreground));
+  --tl-dim: var(--vscode-terminal-ansiBrightBlack, var(--vscode-descriptionForeground));
+  --tl-green: var(--vscode-terminal-ansiGreen, #4eba65);
+  --tl-red: var(--vscode-terminal-ansiRed, #ff6b80);
+  --tl-yellow: var(--vscode-terminal-ansiYellow, #ffc107);
+  --tl-blue: var(--vscode-terminal-ansiBrightBlue, #b1b9f9);
+  --tl-orange: #d77757;
+  --tl-line: color-mix(in srgb, var(--tl-dim) 70%, transparent);
+  --tl-bullet: "●";
+  --tl-prompt: ">";
+  --tl-result: "⎿";
+
+  /* O novo visual lê a fonte do chat desta variável (o VS Code a põe inline no <html>).
+     O tamanho segue o do chat; "/terminal-look fonte N" fixa os dois. */
+  --vscode-chat-font-family: var(--tl-font) !important;
+}
+
+/* Cores e formas: o novo visual define tudo isto em body[data-look=new] */
+body[data-look=new] {
+  --app-primary-background: var(--tl-bg) !important;
+  --app-header-background: var(--tl-bg) !important;
+  --app-primary-foreground: var(--tl-fg) !important;
+  --app-ink-strong: var(--tl-fg) !important;
+  --app-ink-read: var(--tl-fg) !important;
+  --app-secondary-foreground: var(--tl-dim) !important;
+  --app-quiet-foreground: var(--tl-dim) !important;
+  --app-monospace-font-family: var(--tl-font) !important;
+  --app-monospace-font-size: var(--tl-size) !important;
+  --app-raised: var(--tl-bg) !important;
+  --app-well: transparent !important;
+  --app-well-border: transparent !important;
+  --app-tool-background: transparent !important;
+  --app-code-background: transparent !important;
+  --app-inline-code-background: transparent !important;
+  --app-inline-code-foreground: var(--tl-blue) !important;
+  --app-rail: transparent !important;
+  --app-success-mark: var(--tl-green) !important;
+  --app-error-mark: var(--tl-red) !important;
+  --app-warning-mark: var(--tl-yellow) !important;
+  --app-waiting-mark: var(--tl-yellow) !important;
+  --app-working-mark: var(--tl-orange) !important;
+  --app-claude-orange: var(--tl-orange) !important;
+  --app-spinner-foreground: var(--tl-orange) !important;
+  --app-card-shadow: none !important;
+  --corner-radius-small: 0px !important;
+  --corner-radius-medium: 0px !important;
+  --corner-radius-large: 0px !important;
+  --corner-radius-xlarge: 0px !important;
+  background: var(--tl-bg);
+  color: var(--tl-fg);
+  /* Largura toda, como no terminal: a extensão centraliza o chat numa coluna de 960px
+     (--app-column) e quebra os parágrafos em ~54 caracteres (--app-measure). Com a coluna
+     enorme, as margens laterais caem para o mínimo (16px) em chat, caixa de entrada,
+     cabeçalho e painéis de mods; a medida em 100% deixa o texto ir até a borda. */
+  --app-column: 100000px !important;
+  --app-measure: 100% !important;
+}
+body[data-look=new], body[data-look=new] :is(button, input, textarea, select) {
+  font-family: var(--tl-font) !important;
+  font-variant-ligatures: none;
+}
+
+/* Linha do tempo: sem trilho; cada passo começa com ● na cor do status.
+   O ● herda a cor que o novo visual já pinta no fundo do ponto (background-clip: text),
+   então verde, vermelho, amarelo e "esperando você" seguem as regras da extensão. */
+body[data-look=new] .timelineMessage_C0wPdg::after { display: none !important; }
+body[data-look=new] .timelineMessage_C0wPdg::before {
+  content: var(--tl-bullet) !important;
+  position: absolute;
+  left: 0 !important;
+  top: var(--message-padding-top, 0px) !important;
+  width: auto !important;
+  height: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  font-family: var(--tl-font);
+  font-size: 1em;
+  line-height: inherit;
+}
+/* Texto do Claude: ● branco, alinhado aos outros passos */
+body[data-look=new] .timelineMessage_C0wPdg.timelineMessage_C0wPdg[data-says] { margin-left: 0 !important; padding-left: 20px !important; }
+body[data-look=new] .timelineMessage_C0wPdg.timelineMessage_C0wPdg[data-says]::before { background-color: var(--tl-fg) !important; }
+
+/* Mensagem do usuário: faixa cinza com ">", sem balão */
+body[data-look=new] .userMessageContainer_yLzcZQ > div:has(> .expandableContainer_yLzcZQ) {
+  position: relative;
+  background: color-mix(in srgb, var(--tl-fg) 7%, transparent) !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  padding-left: calc(11px + 2ch) !important;
+}
+body[data-look=new] .userMessageContainer_yLzcZQ > div:has(> .expandableContainer_yLzcZQ)::before {
+  content: var(--tl-prompt);
+  position: absolute;
+  left: 11px;
+  top: 7px;
+  color: var(--tl-dim);
+}
+
+/* Ferramentas: "Bash(comando)" com o nome em negrito e o resultado recuado com ⎿ */
+body[data-look=new] .toolSummary_C0wPdg .toolNameText_C0wPdg { color: var(--tl-fg) !important; font-weight: 700 !important; }
+body[data-look=new] .toolNameText_C0wPdg + .toolNameTextSecondary_C0wPdg::before { content: "(" !important; font-family: inherit !important; }
+body[data-look=new] .toolNameText_C0wPdg + .toolNameTextSecondary_C0wPdg::after { content: ")"; }
+body[data-look=new] .toolNameText_C0wPdg { margin-right: 0 !important; }
+body[data-look=new] .toolBody_C0wPdg {
+  position: relative;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding-left: 3ch !important;
+}
+body[data-look=new] .toolBody_C0wPdg::before {
+  content: var(--tl-result);
+  position: absolute;
+  left: 0.5ch;
+  top: 0;
+  color: var(--tl-dim);
+}
+
+/* Pensamento em cinza */
+body[data-look=new] .thinkingSummary_C0wPdg { font-style: normal; color: var(--tl-dim); }
+body[data-look=new] .thinkingContent_C0wPdg { color: var(--tl-dim); }
+
+/* Markdown do jeito que o terminal desenha: títulos do tamanho do texto, código sem caixa */
+body[data-look=new] .root_5tKhew :is(h1, h2, h3, h4, h5, h6) { font-size: 1em !important; font-weight: 700; letter-spacing: 0 !important; margin: 0.7em 0 0.2em; }
+body[data-look=new] .root_5tKhew h1 { text-decoration: underline; }
+body[data-look=new] .root_5tKhew code { font-size: 1em !important; padding: 0 !important; border-radius: 0 !important; }
+body[data-look=new] .codeBlockWrapper_5tKhew { border: none !important; border-radius: 0 !important; background: transparent !important; }
+body[data-look=new] .codeBlockWrapper_5tKhew pre {
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 2px 0 2px 2ch !important;
+  border-left: 1px solid var(--tl-line);
+}
+body[data-look=new] .codeBlockWrapper_5tKhew pre,
+body[data-look=new] .codeBlockWrapper_5tKhew pre code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+  overflow-x: hidden !important;
+}
+body[data-look=new] .root_5tKhew :is(table, th, td) { border-color: var(--tl-line) !important; }
+body[data-look=new] .root_5tKhew :is(th, td) { padding: 0 1ch !important; }
+body[data-look=new] .root_5tKhew blockquote { border-left: 1px solid var(--tl-line); margin-left: 0; padding-left: 2ch; color: var(--tl-dim); }
+
+/* Spinner: laranja, do tamanho do texto */
+body[data-look=new] .icon_hc5dvw { font-family: var(--tl-font) !important; font-size: 1em !important; }
+body[data-look=new] .text_hc5dvw { font-weight: 400; color: var(--tl-orange); }
+
+/* Caixa de entrada: só linhas finas em cima e embaixo, prompt ">" */
+body[data-look=new] .inputContainer_z-uRTA {
+  background: var(--tl-bg) !important;
+  background-image: none !important;
+  border: none !important;
+  border-top: 1px solid var(--tl-line) !important;
+  border-bottom: 1px solid var(--tl-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body[data-look=new] .inputContainer_z-uRTA:focus-within {
+  border-top-color: var(--tl-dim) !important;
+  border-bottom-color: var(--tl-dim) !important;
+}
+/* Modos com cor própria (plano, aceitar edições, sem permissões) mantêm a cor nas linhas */
+body[data-look=new] .inputContainer_z-uRTA:is([data-permission-mode=plan], [data-permission-mode=bypassPermissions]):focus-within {
+  border-top-color: var(--mode-color) !important;
+  border-bottom-color: var(--mode-color) !important;
+}
+body[data-look=new] .messageInputContainer_z-uRTA::before {
+  content: var(--tl-prompt);
+  position: absolute;
+  left: 0.5ch;
+  top: 12px;
+  line-height: 1.5;
+  color: var(--tl-fg);
+  z-index: 2;
+  pointer-events: none;
+}
+body[data-look=new] .messageInput_z-uRTA,
+body[data-look=new] .mentionMirror_z-uRTA { padding-left: 2.5ch !important; font-family: var(--tl-font) !important; }
+body[data-look=new] .messageInput_cKsPxg:empty::before { left: 2.5ch !important; }
+
+/* Painéis de mods (ex.: medidor de uso) e menus: cantos retos, sem sombra */
+body[data-look=new] .marked_CxUBZg { --radius: 0px !important; box-shadow: none !important; }
+body[data-look=new] .inlinePaneHeader_CxUBZg { border-bottom-color: var(--tl-line) !important; }
+body[data-look=new] [class*="menuPopup_"], body[data-look=new] button { border-radius: 0 !important; }
